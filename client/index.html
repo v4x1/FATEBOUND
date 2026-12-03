@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FATEBOUND — Anime Card Battle</title>
+<link rel="stylesheet" href="/css/design-tokens.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/animations.css">
+<link rel="stylesheet" href="/css/screens.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- TOASTS -->
+  <div id="toast-container"></div>
+
+  <!-- ================= MAIN MENU ================= -->
+  <section id="screen-menu" class="screen active">
+    <div id="menu-bg"></div>
+    <div id="menu-floating"></div>
+    <div class="menu-content">
+      <div class="menu-logo">FATE<span class="mark">BOUND</span></div>
+      <div class="menu-sub">Anime Multiplayer Card Battle</div>
+      <div class="menu-buttons">
+        <button class="btn" id="btn-create">Play — Create Room</button>
+        <button class="btn secondary" id="btn-join">Join Room</button>
+        <button class="btn ghost" id="btn-howto">How to Play</button>
+        <button class="btn ghost" id="btn-settings">Settings</button>
+        <button class="btn ghost" id="btn-profile">Profile</button>
+      </div>
+    </div>
+    <div class="menu-music" id="menu-music-indicator" title="Toggle background music">Music: OFF</div>
+  </section>
+
+  <!-- ================= LOBBY ================= -->
+  <section id="screen-lobby" class="screen">
+    <div class="lobby-top">
+      <div class="lobby-code-card">
+        <span style="font-size:0.75rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:1px">Room Code</span>
+        <span id="lobby-code">----</span>
+        <button class="btn icon" id="btn-copy" title="Copy room link">⧉</button>
+        <button class="btn icon" id="btn-share" title="Share room">↗</button>
+      </div>
+      <div style="font-size:0.8rem;color:var(--ink-muted)">Waiting for players…</div>
+    </div>
+    <div class="lobby-players" id="lobby-players"></div>
+    <div class="lobby-bottom">
+      <div class="lobby-actions">
+        <button class="btn" id="btn-ready">Ready</button>
+        <button class="btn secondary" id="btn-back">Back</button>
+      </div>
+      <div class="lobby-chat">
+        <div class="chat-log" id="chat-log"></div>
+        <div class="chat-send">
+          <input type="text" class="input" id="chat-input" placeholder="Say hello…">
+          <button class="btn" id="btn-chat-send">Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BATTLE ================= -->
+  <section id="screen-battle" class="screen">
+    <div class="battle-arena">
+      <div class="battle-bg-deco" style="animation:float 8s ease-in-out infinite;"></div>
+      <div class="battle-bg-deco" style="animation:float 10s ease-in-out infinite reverse;opacity:0.25;"></div>
+      <div id="damage-layer"></div>
+      <div class="battle-header">
+        <div class="turn-area">
+          <div class="turn-badge">TURN</div>
+          <span id="turn-indicator">—</span>
+          <span class="turn-phase" id="turn-phase"></span>
+          <div id="status-text" style="margin-left:14px;font-size:0.85rem;color:var(--ink-soft)">—</div>
+        </div>
+        <div class="battle-actions">
+          <button class="btn ghost" id="btn-battle-menu">Menu</button>
+        </div>
+      </div>
+      <div class="zones" id="zones"></div>
+      <div class="battle-footer">
+        <div class="hand" id="hand"></div>
+      </div>
+      <div class="battle-controls">
+        <button class="btn" id="btn-end-turn">End Turn</button>
+        <button class="btn danger" id="btn-concede">Concede</button>
+      </div>
+      <div class="battle-log-panel">
+        <div class="panel-header">Battle Log</div>
+        <div id="battle-log"></div>
+      </div>
+      <div class="battle-chat">
+        <div id="battle-chat"></div>
+        <div class="chat-send">
+          <input type="text" class="input" id="chat-input" placeholder="Say hello…">
+          <button class="btn" id="btn-chat-send">Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="screen-settings" class="screen">
+    <h1>Settings</h1>
+    <div class="setting">
+      <div class="setting-info"><div class="label">Sound Effects</div><div class="desc">Card plays, attacks, combat, UI</div></div>
+      <div class="setting-controls"><input type="range" min="0" max="100" value="70" id="sfx-vol"><span id="sfx-val">70%</span></div>
+    </div>
+    <div class="setting">
+      <div class="setting-info"><div class="label">Background Music</div><div class="desc">Disabled by default — subtle ambient drone</div></div>
+      <div class="setting-controls"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="music-toggle"> Music</label></div>
+    </div>
+    <div class="setting">
+      <div class="setting-info"><div class="label">Reduced Motion</div><div class="desc">Disables animations for accessibility</div></div>
+      <div class="setting-controls"><input type="checkbox" id="reduce-motion"></div>
+    </div>
+    <button class="btn secondary" id="btn-back-settings" style="margin-top:24px">Back</button>
+  </section>
+
+  <!-- ================= HOW TO PLAY ================= -->
+  <section id="screen-howtoplay" class="screen">
+    <h1>How to Play</h1>
+    <div class="howto-grid">
+      <div class="howto-card">
+        <h3>Your Turn</h3>
+        <p>Ready your units, restore mana, draw a card. Then play cards and attack.</p>
+      </div>
+      <div class="howto-card">
+        <h3>Combat</h3>
+        <ul>
+          <li>Units attack enemy units or players directly.</li>
+          <li>Unit vs unit: both deal damage simultaneously.</li>
+          <li>Units exhaust after attacking until your next turn.</li>
+        </ul>
+      </div>
+      <div class="howto-card">
+        <h3>Cards</h3>
+        <ul>
+          <li><b>Units</b> enter the field and fight.</li>
+          <li><b>Spells</b> trigger a one-time effect.</li>
+          <li><b>Weapons</b> empower your direct attacks.</li>
+          <li><b>Armor</b> reduces incoming damage.</li>
+          <li><b>Shields</b> block the next hit entirely.</li>
+        </ul>
+      </div>
+      <div class="howto-card">
+        <h3>Victory</h3>
+        <p>Reduce every opponent to 0 life. Last player standing wins. Decking out deals 1 damage per missing card.</p>
+      </div>
+    </div>
+    <button class="btn secondary" id="btn-back-howto" style="margin-top:24px">Back</button>
+  </section>
+
+</div>
+
+<script type="module" src="/js/audio.js"></script>
+<script type="module" src="/js/cardArt.js"></script>
+<script type="module" src="/js/cardComponent.js"></script>
+<script type="module" src="/js/main.js"></script>
+<script type="module" src="/screens/menu.js"></script>
+<script type="module" src="/screens/lobby.js"></script>
+<script type="module" src="/screens/battle.js"></script>
+<script type="module" src="/screens/settings.js"></script>
+<script type="module" src="/screens/howtoplay.js"></script>
+</body>
+</html>
