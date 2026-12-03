@@ -1,0 +1,19 @@
+{
+  "name": "fatebound",
+  "version": "1.0.0",
+  "description": "FATEBOUND — Premium Anime-Inspired Multiplayer Card Battle Game",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0",
+    "uuid": "^11.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
